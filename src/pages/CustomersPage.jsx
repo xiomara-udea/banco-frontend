@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import useCustomers from "../hooks/useCustomers.js";
 import { createCustomer } from "../api/customerApi";
 
@@ -9,6 +9,12 @@ function CustomersPage() {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [balance, setBalance] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    // 🔥 CARGAR CLIENTES AUTOMÁTICAMENTE
+    useEffect(() => {
+        loadCustomers();
+    }, []);
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -17,7 +23,7 @@ function CustomersPage() {
             firstName,
             lastName,
             balance: parseFloat(balance),
-            accountNumber: Date.now().toString() // 🔥 genera uno automático
+            accountNumber: Date.now().toString()
         };
 
         await createCustomer(customer);
@@ -27,6 +33,13 @@ function CustomersPage() {
         setBalance("");
 
         loadCustomers();
+    }
+
+    // 🔥 BOTÓN CONSULTAR CLIENTES
+    async function handleLoad() {
+        setLoading(true);
+        await loadCustomers();
+        setLoading(false);
     }
 
     return (
@@ -67,6 +80,13 @@ function CustomersPage() {
 
             <h2>Lista de clientes</h2>
 
+            {/* 🔥 BOTÓN CONSULTAR */}
+            <button onClick={handleLoad}>
+                Consultar clientes
+            </button>
+
+            {loading && <p>Cargando...</p>}
+
             <table border="1">
 
                 <thead>
@@ -80,14 +100,20 @@ function CustomersPage() {
 
                 <tbody>
 
-                    {Array.isArray(customers) && customers.map((c) => (
-                        <tr key={c.id}>
-                            <td>{c.id}</td>
-                            <td>{c.firstName}</td>
-                            <td>{c.lastName}</td>
-                            <td>{c.balance}</td>
+                    {Array.isArray(customers) && customers.length > 0 ? (
+                        customers.map((c) => (
+                            <tr key={c.id}>
+                                <td>{c.id}</td>
+                                <td>{c.firstName}</td>
+                                <td>{c.lastName}</td>
+                                <td>{c.balance}</td>
+                            </tr>
+                        ))
+                    ) : (
+                        <tr>
+                            <td colSpan="4">No hay clientes</td>
                         </tr>
-                    ))}
+                    )}
 
                 </tbody>
 

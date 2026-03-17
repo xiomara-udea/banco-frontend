@@ -3,54 +3,89 @@ import { transferMoney } from "../api/transactionApi";
 
 function TransferPage() {
 
-    const [sender, setSender] = useState("");
-    const [receiver, setReceiver] = useState("");
+    const [fromAccount, setFromAccount] = useState("");
+    const [toAccount, setToAccount] = useState("");
     const [amount, setAmount] = useState("");
 
-    async function handleTransfer() {
+    async function handleSubmit(e) {
+    e.preventDefault();
 
-        await transferMoney({
-            senderAccountNumber: sender,
-            receiverAccountNumber: receiver,
-            amount: amount
-        });
-
-        alert("Transferencia realizada");
+    if (!fromAccount || !toAccount || !amount) {
+        alert("Todos los campos son obligatorios");
+        return;
     }
 
-    return (
+    const parsedAmount = parseFloat(amount);
 
+    if (isNaN(parsedAmount)) {
+        alert("Monto inválido");
+        return;
+    }
+
+    const data = {
+        senderAccountNumber: fromAccount,
+        receiverAccountNumber: toAccount,
+        amount: parsedAmount
+    };
+
+    console.log("DATA ENVIADA:", data);
+
+    try {
+        // 🔥 AQUÍ ya viene el JSON directo
+        const result = await transferMoney(data);
+
+        console.log("RESPUESTA BACKEND:", result);
+
+        alert("Transferencia realizada");
+
+        setFromAccount("");
+        setToAccount("");
+        setAmount("");
+
+    } catch (error) {
+        console.error(error);
+
+        // 🔥 aquí normalmente viene el error del backend
+        alert("Error en la transferencia");
+    }
+}
+
+    return (
         <div>
 
-            <h1>Transferencia</h1>
+            <h1>Transferir dinero</h1>
 
-            <div className="card">
+            <form onSubmit={handleSubmit}>
 
                 <input
+                    type="text"
                     placeholder="Cuenta origen"
-                    onChange={(e) => setSender(e.target.value)}
+                    value={fromAccount}
+                    onChange={(e) => setFromAccount(e.target.value)}
                 />
 
                 <input
+                    type="text"
                     placeholder="Cuenta destino"
-                    onChange={(e) => setReceiver(e.target.value)}
+                    value={toAccount}
+                    onChange={(e) => setToAccount(e.target.value)}
                 />
 
                 <input
+                    type="number"
                     placeholder="Monto"
+                    value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                 />
 
-                <button onClick={handleTransfer}>
+                <button type="submit">
                     Transferir
                 </button>
 
-            </div>
+            </form>
 
         </div>
-
     );
-
 }
 
 export default TransferPage;

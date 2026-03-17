@@ -1,13 +1,20 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import CustomersPage from "./pages/CustomersPage";
+import TransferPage from "./pages/TransferPage";
+import TransactionsPage from "./pages/TransactionsPage";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<CustomersPage />} />
-      </Routes>
-    </BrowserRouter>
+    <div>
+      <h1>Banco 2026</h1>
+
+      <CustomersPage />
+      <hr />
+
+      <TransferPage />
+      <hr />
+
+      <TransactionsPage />
+    </div>
   );
 }
 
