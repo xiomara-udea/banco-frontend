@@ -1,123 +1,194 @@
-import { useState, useEffect } from "react";
-import useCustomers from "../hooks/useCustomers.js";
-import { createCustomer } from "../api/customerApi";
+import { useState } from "react";
+import { getCustomers, createCustomer, updateCustomer, deleteCustomer } from "../api/customerApi";
 
 function CustomersPage() {
 
-    const { customers, loadCustomers } = useCustomers();
-
+    // 🔹 FORM
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
+    const [accountNumber, setAccountNumber] = useState("");
     const [balance, setBalance] = useState("");
+
+    // 🔹 LISTA
+    const [customers, setCustomers] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [loaded, setLoaded] = useState(false);
 
-    // 🔥 CARGAR CLIENTES AUTOMÁTICAMENTE
-    useEffect(() => {
-        loadCustomers();
-    }, []);
+    // 🔹 EDIT MODE
+    const [editingId, setEditingId] = useState(null);
 
+    // 🔹 CREAR / ACTUALIZAR
     async function handleSubmit(e) {
         e.preventDefault();
 
-        const customer = {
+        const data = {
             firstName,
             lastName,
-            balance: parseFloat(balance),
-            accountNumber: Date.now().toString()
+            accountNumber,
+            balance: parseFloat(balance)
         };
 
-        await createCustomer(customer);
+        try {
+            if (editingId) {
+                await updateCustomer(editingId, data);
+                alert("Cliente actualizado");
+                setEditingId(null);
+            } else {
+                await createCustomer(data);
+                alert("Cliente creado");
+            }
 
-        setFirstName("");
-        setLastName("");
-        setBalance("");
+            // limpiar
+            setFirstName("");
+            setLastName("");
+            setAccountNumber("");
+            setBalance("");
 
-        loadCustomers();
+            await handleLoadCustomers();
+
+        } catch (error) {
+            console.error(error);
+            alert("Error");
+        }
     }
 
-    // 🔥 BOTÓN CONSULTAR CLIENTES
-    async function handleLoad() {
+    // 🔹 CARGAR CLIENTES
+    async function handleLoadCustomers() {
         setLoading(true);
-        await loadCustomers();
+
+        try {
+            const data = await getCustomers();
+            setCustomers(data);
+            setLoaded(true);
+        } catch (error) {
+            alert("Error al cargar clientes");
+        }
+
         setLoading(false);
     }
 
+    // 🔹 EDITAR
+    function handleEdit(c) {
+        setFirstName(c.firstName);
+        setLastName(c.lastName);
+        setAccountNumber(c.accountNumber);
+        setBalance(c.balance);
+        setEditingId(c.id);
+    }
+
+    // 🔹 ELIMINAR
+    async function handleDelete(id) {
+        if (!window.confirm("¿Seguro que quieres eliminar este cliente?")) return;
+
+        try {
+            await deleteCustomer(id);
+            alert("Cliente eliminado");
+            await handleLoadCustomers();
+        } catch (error) {
+            alert("Error al eliminar");
+        }
+    }
+
     return (
-        <div>
+        <div className="container mt-5">
 
-            <h1>Clientes</h1>
+            <h1 className="text-center mb-4">👥 Clientes</h1>
 
-            <h2>Crear cliente</h2>
+            {/* 🧾 FORM */}
+            <div className="card p-4 mb-4 shadow">
+                <h4>{editingId ? "Editar Cliente" : "Agregar Cliente"}</h4>
 
-            <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit}>
 
-                <input
-                    type="text"
-                    placeholder="Nombre"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                />
+                    <input className="form-control mb-2"
+                        placeholder="Nombre"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                    />
 
-                <input
-                    type="text"
-                    placeholder="Apellido"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                />
+                    <input className="form-control mb-2"
+                        placeholder="Apellido"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                    />
 
-                <input
-                    type="number"
-                    placeholder="Balance"
-                    value={balance}
-                    onChange={(e) => setBalance(e.target.value)}
-                />
+                    <input className="form-control mb-2"
+                        placeholder="Número de cuenta"
+                        value={accountNumber}
+                        onChange={(e) => setAccountNumber(e.target.value)}
+                    />
 
-                <button type="submit">
-                    Crear
+                    <input className="form-control mb-3"
+                        type="number"
+                        placeholder="Saldo"
+                        value={balance}
+                        onChange={(e) => setBalance(e.target.value)}
+                    />
+
+                    <button className={`btn ${editingId ? "btn-warning" : "btn-success"}`}>
+                        {editingId ? "Actualizar" : "Crear"}
+                    </button>
+
+                </form>
+            </div>
+
+            {/* 🔘 BOTÓN */}
+            <div className="text-center mb-4">
+                <button className="btn btn-primary" onClick={handleLoadCustomers}>
+                    Consultar clientes
                 </button>
+            </div>
 
-            </form>
+            {/* 📊 TABLA */}
+            {loaded && (
+                <div className="card p-3 shadow">
 
-            <h2>Lista de clientes</h2>
+                    <table className="table table-striped">
 
-            {/* 🔥 BOTÓN CONSULTAR */}
-            <button onClick={handleLoad}>
-                Consultar clientes
-            </button>
-
-            {loading && <p>Cargando...</p>}
-
-            <table border="1">
-
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Apellido</th>
-                        <th>Balance</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {Array.isArray(customers) && customers.length > 0 ? (
-                        customers.map((c) => (
-                            <tr key={c.id}>
-                                <td>{c.id}</td>
-                                <td>{c.firstName}</td>
-                                <td>{c.lastName}</td>
-                                <td>{c.balance}</td>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th>Cuenta</th>
+                                <th>Saldo</th>
+                                <th>Acciones</th>
                             </tr>
-                        ))
-                    ) : (
-                        <tr>
-                            <td colSpan="4">No hay clientes</td>
-                        </tr>
-                    )}
+                        </thead>
 
-                </tbody>
+                        <tbody>
 
-            </table>
+                            {customers.map((c) => (
+                                <tr key={c.id}>
+                                    <td>{c.id}</td>
+                                    <td>{c.firstName}</td>
+                                    <td>{c.lastName}</td>
+                                    <td>{c.accountNumber}</td>
+                                    <td>${c.balance}</td>
+                                    <td>
+                                        <button 
+                                            className="btn btn-warning btn-sm me-2"
+                                            onClick={() => handleEdit(c)}
+                                        >
+                                            Editar
+                                        </button>
+
+                                        <button 
+                                            className="btn btn-danger btn-sm"
+                                            onClick={() => handleDelete(c.id)}
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            )}
 
         </div>
     );

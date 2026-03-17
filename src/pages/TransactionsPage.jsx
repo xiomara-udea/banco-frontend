@@ -8,6 +8,7 @@ function TransactionsPage() {
     const [loading, setLoading] = useState(false);
 
     async function handleSearch() {
+
         if (!accountNumber) {
             alert("Ingrese un número de cuenta");
             return;
@@ -16,7 +17,7 @@ function TransactionsPage() {
         setLoading(true);
 
         try {
-            // 🔥 AQUÍ ya viene el JSON directo
+            // 🔥 ya devuelve JSON directo
             const data = await getTransactions(accountNumber);
 
             console.log("TRANSACCIONES:", data);
@@ -33,56 +34,76 @@ function TransactionsPage() {
     }
 
     return (
-        <div>
+        <div className="container mt-5">
 
-            <h1>Historial de Transacciones</h1>
+            <h1 className="text-center mb-4">📜 Historial de Transacciones</h1>
 
-            <input
-                type="text"
-                placeholder="Número de cuenta"
-                value={accountNumber}
-                onChange={(e) => setAccountNumber(e.target.value)}
-            />
+            {/* 🔍 BUSCADOR */}
+            <div className="card p-4 mb-4 shadow">
 
-            <button onClick={handleSearch}>
-                Buscar
-            </button>
+                <input
+                    className="form-control mb-3"
+                    type="text"
+                    placeholder="Número de cuenta (ej: 1001)"
+                    value={accountNumber}
+                    onChange={(e) => setAccountNumber(e.target.value)}
+                />
 
-            {loading && <p>Cargando...</p>}
+                <button 
+                    className="btn btn-primary"
+                    onClick={handleSearch}
+                    disabled={loading}
+                >
+                    {loading ? "Buscando..." : "Buscar"}
+                </button>
 
-            <table border="1">
+            </div>
 
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Cuenta Origen</th>
-                        <th>Cuenta Destino</th>
-                        <th>Monto</th>
-                        <th>Fecha</th>
-                    </tr>
-                </thead>
+            {/* ⏳ LOADING */}
+            {loading && (
+                <p className="text-center">Cargando transacciones...</p>
+            )}
 
-                <tbody>
+            {/* 📊 TABLA */}
+            <div className="card p-3 shadow">
 
-                    {transactions.length > 0 ? (
-                        transactions.map((t) => (
-                            <tr key={t.id}>
-                                <td>{t.id}</td>
-                                <td>{t.senderAccountNumber}</td>
-                                <td>{t.receiverAccountNumber}</td>
-                                <td>{t.amount}</td>
-                                <td>{new Date(t.timestamp).toLocaleString()}</td>
-                            </tr>
-                        ))
-                    ) : (
+                <table className="table table-striped">
+
+                    <thead>
                         <tr>
-                            <td colSpan="5">No hay transacciones</td>
+                            <th>ID</th>
+                            <th>Origen</th>
+                            <th>Destino</th>
+                            <th>Monto</th>
+                            <th>Fecha</th>
                         </tr>
-                    )}
+                    </thead>
 
-                </tbody>
+                    <tbody>
 
-            </table>
+                        {transactions.length > 0 ? (
+                            transactions.map((t) => (
+                                <tr key={t.id}>
+                                    <td>{t.id}</td>
+                                    <td>{t.senderAccountNumber}</td>
+                                    <td>{t.receiverAccountNumber}</td>
+                                    <td>${t.amount}</td>
+                                    <td>{new Date(t.timestamp).toLocaleString()}</td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan="5" className="text-center">
+                                    No hay transacciones
+                                </td>
+                            </tr>
+                        )}
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         </div>
     );

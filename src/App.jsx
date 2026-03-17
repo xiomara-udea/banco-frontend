@@ -1,21 +1,34 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
 import CustomersPage from "./pages/CustomersPage";
 import TransferPage from "./pages/TransferPage";
 import TransactionsPage from "./pages/TransactionsPage";
 
 function App() {
-  return (
-    <div>
-      <h1>Banco 2026</h1>
+    return (
+        <BrowserRouter>
 
-      <CustomersPage />
-      <hr />
+            {/* 🔥 NAVBAR */}
+            <nav className="navbar navbar-dark bg-dark px-3">
 
-      <TransferPage />
-      <hr />
+              <span className="navbar-brand">🏦 Banco</span>
 
-      <TransactionsPage />
-    </div>
-  );
+              <div>
+                <a className="btn btn-outline-light me-2" href="/">Clientes</a>
+                <a className="btn btn-outline-light me-2" href="/transfer">Transferir</a>
+                <a className="btn btn-outline-light" href="/transactions">Historial</a>
+              </div>
+
+            </nav>
+
+            <Routes>
+                <Route path="/" element={<CustomersPage />} />
+                <Route path="/transfer" element={<TransferPage />} />
+                <Route path="/transactions" element={<TransactionsPage />} />
+            </Routes>
+
+        </BrowserRouter>
+    );
 }
 
 export default App;
